@@ -1,0 +1,37 @@
+# FramePulse
+
+A read-only performance checker for Windows gaming PCs, written in Rust.
+
+- Hardware and Windows settings scan, with plain-language findings
+- Live CPU, GPU, memory and disk graphs
+- Automatic game detection (no hooks, no injection, no handles to the game process)
+- Session analysis with a timeline of heat, memory and processor limits
+- Frame timing and stutter detection through [PresentMon](https://github.com/GameTechDev/PresentMon) (admin mode)
+- BIOS update checklist
+- Reports, saved only when you click **SAVE REPORT**
+
+FramePulse does not change your PC's settings and sends nothing over the network. It saves your
+"mark as intentional" choices in `%LOCALAPPDATA%\FramePulse`, and reports in `Documents\FramePulse Reports`.
+
+Live GPU data and throttle detection need an NVIDIA card.
+
+## Build
+
+1. Install [Rust](https://rustup.rs) (MSVC toolchain).
+2. Download `PresentMon-2.6.1-x64.exe` from the
+   [PresentMon 2.6.1 release](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) into `tools\`.
+3. Run `cargo run`.
+
+To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the current user
+and run `package.cmd`. The installer appears in `dist\`.
+
+Releases are not code-signed, so Windows may warn about an unknown publisher.
+
+## License
+
+FramePulse is free software under the GNU General Public License, version 3 or (at your option) any later
+version. It comes with no warranty. See [LICENSE](LICENSE).
+
+## Third-party software
+
+Licence texts are in [`licenses/`](licenses). After changing dependencies, run `python scripts/licenses.py`.

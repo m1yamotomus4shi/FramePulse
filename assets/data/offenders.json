@@ -1,0 +1,14 @@
+{
+  "rgb": {"label": "RGB / peripheral suite", "why": "Polls USB/SMBus sensors continuously, a common source of DPC latency spikes and frametime hitches.",
+    "processes": ["icue.exe", "corsair.service.exe", "armourycrate.exe", "armourycrate.service.exe", "lightingservice.exe", "rgbfusion.exe", "razer synapse 3.exe", "razer synapse.exe", "razerappengine.exe", "razercentralservice.exe", "msi center.exe", "msi.centralserver.exe", "mysticlight.exe", "ledkeeper2.exe", "nzxt cam.exe", "signalrgb.exe", "openrgb.exe", "lghub.exe", "lghub_agent.exe", "steelseriesgg.exe", "gcc.exe"]},
+  "overlay": {"label": "App with overlay / capture features", "why": "If its overlay is on (not checked), it hooks the game's rendering and can add stutter or crashes.",
+    "processes": ["discord.exe", "nvidia overlay.exe", "nvidia share.exe", "nvcontainer_overlay.exe", "gamebar.exe", "gamebarftserver.exe", "xboxgamebar.exe", "overwolf.exe", "medal.exe", "obs64.exe", "rtss.exe", "msiafterburner.exe", "steam overlay.exe", "gameoverlayui.exe", "gameoverlayui64.exe"]},
+  "browser": {"label": "Web browser", "why": "Tabs hold gigabytes of RAM and wake the CPU/GPU in the background.",
+    "processes": ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe"]},
+  "ai": {"label": "Local AI model server", "why": "A loaded model keeps gigabytes of VRAM and RAM that the game needs. Quit it, or run 'ollama stop <model>', before playing.",
+    "processes": ["ollama.exe", "llama-server.exe", "lm studio.exe"]},
+  "vm": {"label": "Virtual machine / WSL", "why": "Holds RAM and schedules its own CPU work. Run 'wsl --shutdown' before playing if you do not need it.",
+    "processes": ["vmmemwsl", "vmmem"]},
+  "sync": {"label": "Cloud sync / updater", "why": "Bursts of disk and network I/O compete with asset streaming.",
+    "processes": ["onedrive.exe", "dropbox.exe", "googledrivefs.exe", "epicgameslauncher.exe", "battle.net.exe", "eadesktop.exe", "upc.exe", "wallpaper32.exe", "wallpaper64.exe", "ms-teams.exe", "teams.exe"]}
+}

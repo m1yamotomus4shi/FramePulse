@@ -1,0 +1,15 @@
+# Build output
+/target/
+/dist/
+
+# PresentMon is downloaded separately (see README)
+/tools/
+
+# Local and private files
+*.log
+*.csv
+__pycache__/
+.vs/
+.vscode/
+.idea/
+.claude/

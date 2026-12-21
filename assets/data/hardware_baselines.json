@@ -1,0 +1,765 @@
+{
+ "schema": 1,
+ "as_of": "2026-12",
+ "cpus": [
+  {
+   "match": "Ryzen AI",
+   "name": "AMD Ryzen AI (mobile)",
+   "tjmax_desktop": 100,
+   "tjmax_laptop": 100
+  },
+  {
+   "match": "Ryzen (Threadripper)",
+   "name": "AMD Threadripper",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 95
+  },
+  {
+   "match": "Ryzen [3579] 9\\d{3}X3D",
+   "name": "AMD Ryzen 9000 X3D",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 100,
+   "power_note": "Keep SoC voltage (VSOC) at or below 1.30 V."
+  },
+  {
+   "match": "Ryzen [3579] 7\\d{3}(H?X3D)",
+   "name": "AMD Ryzen 7000 X3D",
+   "tjmax_desktop": 89,
+   "tjmax_laptop": 89,
+   "power_note": "Keep SoC voltage (VSOC) at or below 1.30 V."
+  },
+  {
+   "match": "Ryzen [3579] 9\\d{3}",
+   "name": "AMD Ryzen 9000",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 100,
+   "power_note": "Keep SoC voltage (VSOC) at or below 1.30 V."
+  },
+  {
+   "match": "Ryzen [3579] [78]\\d{3}",
+   "name": "AMD Ryzen 7000/8000",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 100,
+   "power_note": "Keep SoC voltage (VSOC) at or below 1.30 V."
+  },
+  {
+   "match": "Ryzen [3579] 6\\d{3}",
+   "name": "AMD Ryzen 6000 (mobile)",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 95
+  },
+  {
+   "match": "Ryzen [3579] 5\\d{3}",
+   "name": "AMD Ryzen 5000",
+   "tjmax_desktop": 90,
+   "tjmax_laptop": 95,
+   "power_note": "Keep SoC voltage at or below 1.20 V."
+  },
+  {
+   "match": "Ryzen [3579] (PRO )?[34]\\d{3}",
+   "name": "AMD Ryzen 3000/4000",
+   "tjmax_desktop": 95,
+   "tjmax_laptop": 95,
+   "power_note": "Keep SoC voltage at or below 1.20 V."
+  },
+  {
+   "match": "Core.*Ultra [3579] 2\\d\\d",
+   "name": "Intel Core Ultra 200",
+   "tjmax_desktop": 105,
+   "tjmax_laptop": 100,
+   "power_note": "Intel stock limits: PL1 65-125 W and PL2 up to 253 W depending on model. Use the BIOS 'Intel Default Settings' profile."
+  },
+  {
+   "match": "Core.*Ultra [3579] 1\\d\\d",
+   "name": "Intel Core Ultra 100 (mobile)",
+   "tjmax_desktop": 110,
+   "tjmax_laptop": 110
+  },
+  {
+   "match": "i[3579]-1[34]\\d{2,3}",
+   "name": "Intel 13th/14th Gen",
+   "tjmax_desktop": 100,
+   "tjmax_laptop": 100,
+   "power_note": "Intel stock limits: PL1 65-125 W and PL2 up to 253 W depending on model. Use the BIOS 'Intel Default Settings' profile."
+  },
+  {
+   "match": "(i[3579]-12\\d{2,3})|(12th Gen)",
+   "name": "Intel 12th Gen",
+   "tjmax_desktop": 100,
+   "tjmax_laptop": 100,
+   "power_note": "Intel stock limits: PL1 65-125 W and PL2 up to 253 W depending on model. Use the BIOS 'Intel Default Settings' profile."
+  },
+  {
+   "match": "(i[3579]-1[01]\\d{2,3})|(1[01]th Gen)",
+   "name": "Intel 10th/11th Gen",
+   "tjmax_desktop": 100,
+   "tjmax_laptop": 100,
+   "power_note": "Intel stock limits: PL1 65-125 W and PL2 up to 253 W depending on model. Use the BIOS 'Intel Default Settings' profile."
+  }
+ ],
+ "cpu_models": {
+  "3600": {
+   "boost_ghz": 4.2
+  },
+  "3600X": {
+   "boost_ghz": 4.4
+  },
+  "3700X": {
+   "boost_ghz": 4.4
+  },
+  "3800X": {
+   "boost_ghz": 4.5
+  },
+  "3900X": {
+   "boost_ghz": 4.6
+  },
+  "3950X": {
+   "boost_ghz": 4.7
+  },
+  "5500": {
+   "boost_ghz": 4.2
+  },
+  "5600": {
+   "boost_ghz": 4.4
+  },
+  "5600X": {
+   "boost_ghz": 4.6,
+   "tjmax": 95
+  },
+  "5700X": {
+   "boost_ghz": 4.6
+  },
+  "5700X3D": {
+   "boost_ghz": 4.1
+  },
+  "5800X": {
+   "boost_ghz": 4.7
+  },
+  "5800X3D": {
+   "boost_ghz": 4.5
+  },
+  "5900X": {
+   "boost_ghz": 4.8
+  },
+  "5950X": {
+   "boost_ghz": 4.9
+  },
+  "7500F": {
+   "boost_ghz": 5.0
+  },
+  "7600": {
+   "boost_ghz": 5.1
+  },
+  "7600X": {
+   "boost_ghz": 5.3
+  },
+  "7600X3D": {
+   "boost_ghz": 4.7
+  },
+  "7700": {
+   "boost_ghz": 5.3
+  },
+  "7700X": {
+   "boost_ghz": 5.4
+  },
+  "7800X3D": {
+   "boost_ghz": 5.0
+  },
+  "7900": {
+   "boost_ghz": 5.4
+  },
+  "7900X": {
+   "boost_ghz": 5.6
+  },
+  "7900X3D": {
+   "boost_ghz": 5.6
+  },
+  "7950X": {
+   "boost_ghz": 5.7
+  },
+  "7950X3D": {
+   "boost_ghz": 5.7
+  },
+  "9600X": {
+   "boost_ghz": 5.4
+  },
+  "9700X": {
+   "boost_ghz": 5.5
+  },
+  "9800X3D": {
+   "boost_ghz": 5.2
+  },
+  "9900X": {
+   "boost_ghz": 5.6
+  },
+  "9900X3D": {
+   "boost_ghz": 5.5
+  },
+  "9950X": {
+   "boost_ghz": 5.7
+  },
+  "9950X3D": {
+   "boost_ghz": 5.7
+  },
+  "10400F": {
+   "boost_ghz": 4.3
+  },
+  "10600K": {
+   "boost_ghz": 4.8
+  },
+  "10700K": {
+   "boost_ghz": 5.1
+  },
+  "10900K": {
+   "boost_ghz": 5.3
+  },
+  "11400F": {
+   "boost_ghz": 4.4
+  },
+  "11600K": {
+   "boost_ghz": 4.9
+  },
+  "11700K": {
+   "boost_ghz": 5.0
+  },
+  "11900K": {
+   "boost_ghz": 5.3
+  },
+  "12100F": {
+   "boost_ghz": 4.3
+  },
+  "12400F": {
+   "boost_ghz": 4.4
+  },
+  "12600K": {
+   "boost_ghz": 4.9
+  },
+  "12700K": {
+   "boost_ghz": 5.0
+  },
+  "12900K": {
+   "boost_ghz": 5.2
+  },
+  "13400F": {
+   "boost_ghz": 4.6
+  },
+  "13600K": {
+   "boost_ghz": 5.1
+  },
+  "13700K": {
+   "boost_ghz": 5.4
+  },
+  "13900K": {
+   "boost_ghz": 5.8
+  },
+  "14400F": {
+   "boost_ghz": 4.7
+  },
+  "14600K": {
+   "boost_ghz": 5.3
+  },
+  "14700K": {
+   "boost_ghz": 5.6
+  },
+  "14900K": {
+   "boost_ghz": 6.0
+  },
+  "225F": {
+   "boost_ghz": 4.9
+  },
+  "245K": {
+   "boost_ghz": 5.2
+  },
+  "265K": {
+   "boost_ghz": 5.5
+  },
+  "285K": {
+   "boost_ghz": 5.7
+  }
+ },
+ "gpus": [
+  {
+   "match": "RTX\\s*5090",
+   "name": "GeForce RTX 5090",
+   "vendor": "NVIDIA",
+   "vram_gb": "32",
+   "psu_w": 1000,
+   "pcie": "5.0 x16",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5080",
+   "name": "GeForce RTX 5080",
+   "vendor": "NVIDIA",
+   "vram_gb": "16",
+   "psu_w": 850,
+   "pcie": "5.0 x16",
+   "temp_limit": 88,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5070\\s*Ti",
+   "name": "GeForce RTX 5070 Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "16",
+   "psu_w": 750,
+   "pcie": "5.0 x16",
+   "temp_limit": 88,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5070",
+   "name": "GeForce RTX 5070",
+   "vendor": "NVIDIA",
+   "vram_gb": "12",
+   "psu_w": 650,
+   "pcie": "5.0 x16",
+   "temp_limit": 85,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5060\\s*Ti",
+   "name": "GeForce RTX 5060 Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "8/16",
+   "psu_w": 600,
+   "pcie": "5.0 x8",
+   "temp_limit": 85,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5060",
+   "name": "GeForce RTX 5060",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 550,
+   "pcie": "5.0 x8",
+   "temp_limit": 85,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*5050",
+   "name": "GeForce RTX 5050",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 550,
+   "pcie": "5.0 x8",
+   "temp_limit": 85,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4090",
+   "name": "GeForce RTX 4090",
+   "vendor": "NVIDIA",
+   "vram_gb": "24",
+   "psu_w": 850,
+   "pcie": "4.0 x16",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4080",
+   "name": "GeForce RTX 4080 / Super",
+   "vendor": "NVIDIA",
+   "vram_gb": "16",
+   "psu_w": 750,
+   "pcie": "4.0 x16",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4070\\s*Ti",
+   "name": "GeForce RTX 4070 Ti / Ti Super",
+   "vendor": "NVIDIA",
+   "vram_gb": "12/16",
+   "psu_w": 700,
+   "pcie": "4.0 x16",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4070",
+   "name": "GeForce RTX 4070 / Super",
+   "vendor": "NVIDIA",
+   "vram_gb": "12",
+   "psu_w": 650,
+   "pcie": "4.0 x16",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4060\\s*Ti",
+   "name": "GeForce RTX 4060 Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "8/16",
+   "psu_w": 550,
+   "pcie": "4.0 x8",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*4060",
+   "name": "GeForce RTX 4060",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 550,
+   "pcie": "4.0 x8",
+   "temp_limit": 90,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3090",
+   "name": "GeForce RTX 3090 / Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "24",
+   "psu_w": 750,
+   "pcie": "4.0 x16",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3080",
+   "name": "GeForce RTX 3080 / Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "10/12",
+   "psu_w": 750,
+   "pcie": "4.0 x16",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3070",
+   "name": "GeForce RTX 3070 / Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 650,
+   "pcie": "4.0 x16",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3060\\s*Ti",
+   "name": "GeForce RTX 3060 Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 600,
+   "pcie": "4.0 x16",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3060",
+   "name": "GeForce RTX 3060",
+   "vendor": "NVIDIA",
+   "vram_gb": "8/12",
+   "psu_w": 550,
+   "pcie": "4.0 x16",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*3050",
+   "name": "GeForce RTX 3050",
+   "vendor": "NVIDIA",
+   "vram_gb": "6/8",
+   "psu_w": 550,
+   "pcie": "4.0 x8",
+   "temp_limit": 93,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*2080",
+   "name": "GeForce RTX 2080 / Super / Ti",
+   "vendor": "NVIDIA",
+   "vram_gb": "8/11",
+   "psu_w": 650,
+   "pcie": "3.0 x16",
+   "temp_limit": 89,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*2070",
+   "name": "GeForce RTX 2070 / Super",
+   "vendor": "NVIDIA",
+   "vram_gb": "8",
+   "psu_w": 550,
+   "pcie": "3.0 x16",
+   "temp_limit": 89,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RTX\\s*2060",
+   "name": "GeForce RTX 2060 / Super",
+   "vendor": "NVIDIA",
+   "vram_gb": "6/8",
+   "psu_w": 500,
+   "pcie": "3.0 x16",
+   "temp_limit": 88,
+   "temp_limit_laptop": 87
+  },
+  {
+   "match": "RX\\s*9070\\s*XT",
+   "name": "Radeon RX 9070 XT",
+   "vendor": "AMD",
+   "vram_gb": "16",
+   "psu_w": 750,
+   "pcie": "5.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*9070",
+   "name": "Radeon RX 9070",
+   "vendor": "AMD",
+   "vram_gb": "16",
+   "psu_w": 650,
+   "pcie": "5.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*9060",
+   "name": "Radeon RX 9060 / XT",
+   "vendor": "AMD",
+   "vram_gb": "8/16",
+   "psu_w": 450,
+   "pcie": "5.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*7900\\s*XTX",
+   "name": "Radeon RX 7900 XTX",
+   "vendor": "AMD",
+   "vram_gb": "24",
+   "psu_w": 800,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*7900",
+   "name": "Radeon RX 7900 XT / GRE",
+   "vendor": "AMD",
+   "vram_gb": "16/20",
+   "psu_w": 750,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*7800",
+   "name": "Radeon RX 7800 XT",
+   "vendor": "AMD",
+   "vram_gb": "16",
+   "psu_w": 700,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*7700",
+   "name": "Radeon RX 7700 XT",
+   "vendor": "AMD",
+   "vram_gb": "12",
+   "psu_w": 700,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*7600",
+   "name": "Radeon RX 7600 / XT",
+   "vendor": "AMD",
+   "vram_gb": "8/16",
+   "psu_w": 550,
+   "pcie": "4.0 x8",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*69\\d0",
+   "name": "Radeon RX 6900/6950 XT",
+   "vendor": "AMD",
+   "vram_gb": "16",
+   "psu_w": 850,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*6800",
+   "name": "Radeon RX 6800 / XT",
+   "vendor": "AMD",
+   "vram_gb": "16",
+   "psu_w": 750,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*67\\d0",
+   "name": "Radeon RX 6700 series",
+   "vendor": "AMD",
+   "vram_gb": "10/12",
+   "psu_w": 650,
+   "pcie": "4.0 x16",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*66\\d0",
+   "name": "Radeon RX 6600 series",
+   "vendor": "AMD",
+   "vram_gb": "8",
+   "psu_w": 500,
+   "pcie": "4.0 x8",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  },
+  {
+   "match": "RX\\s*6[45]\\d0",
+   "name": "Radeon RX 6400/6500",
+   "vendor": "AMD",
+   "vram_gb": "4",
+   "psu_w": 400,
+   "pcie": "4.0 x4",
+   "temp_limit": 110,
+   "temp_limit_laptop": 100
+  }
+ ],
+ "memory": {
+  "am4": {
+   "label": "AMD AM4 (DDR4)",
+   "type": "DDR4",
+   "jedec": [
+    2133,
+    2400,
+    2666
+   ],
+   "sweet": "DDR4-3200 to 3600"
+  },
+  "am5": {
+   "label": "AMD AM5 (DDR5)",
+   "type": "DDR5",
+   "jedec": [
+    4800,
+    5200
+   ],
+   "sweet": "DDR5-6000 with UCLK = MEMCLK"
+  },
+  "intel_ddr4": {
+   "label": "Intel (DDR4)",
+   "type": "DDR4",
+   "jedec": [
+    2133,
+    2400,
+    2666
+   ],
+   "sweet": "DDR4-3200 to 3600"
+  },
+  "intel_ddr5": {
+   "label": "Intel (DDR5)",
+   "type": "DDR5",
+   "jedec": [
+    4800,
+    5200
+   ],
+   "sweet": "DDR5-6000 to 7200"
+  }
+ },
+ "gpu_driver_issues": {
+  "nvidia": {
+   "596.49": "Described as the last stable 596 release.",
+   "610.47": "G-Sync pacing and Smooth Motion problems.",
+   "610.88": "Mixed reports; open 'Prefer maximum performance' issue.",
+   "617.42": "Most cited fallback; open 'Prefer maximum performance' issue and some RTX 50 blue screen reports.",
+   "621.01": "Video freeze / black screen bug on some RTX 50 cards (hotfix 621.12); reports of event 153 and G-Sync stutter.",
+   "621.14": "Heavy background SSD writes.",
+   "621.24": "Heavy background SSD writes.",
+   "621.35": "Hotfix for the SSD writes; not effective on every PC.",
+   "621.40": "Black screen and flicker reports.",
+   "621.47": "Reports of black screens, ray tracing and Unreal Engine 5 crashes."
+  },
+  "amd": {},
+  "intel": {}
+ },
+ "known_issues": [
+  {
+   "id": "intel_vmin",
+   "when": {
+    "cpu": "i[3579]-1[34](6|7|9)\\d\\d|i5-1[34]600K"
+   },
+   "severity": "warning",
+   "category": "CPU / BIOS",
+   "title": "Intel 13th/14th Gen desktop: make sure the BIOS has the voltage fix",
+   "text": "These chips could degrade from excessive voltage. Intel's fix is microcode 0x12B or newer, delivered by BIOS update.",
+   "steps": [
+    "Install the newest BIOS from your board or PC maker.",
+    "In BIOS choose the 'Intel Default Settings' power profile.",
+    "If the PC already crashes in games, contact Intel or the seller about warranty."
+   ],
+   "desktop_only": true
+  },
+  {
+   "id": "x3d_voltage",
+   "when": {
+    "cpu": "Ryzen [579] 7\\d{3}X3D"
+   },
+   "severity": "info",
+   "category": "CPU / BIOS",
+   "title": "Ryzen 7000 X3D: keep the BIOS current and SoC voltage capped",
+   "text": "Early 2023 BIOS versions allowed SoC voltage high enough to damage some chips.",
+   "steps": [
+    "Confirm the BIOS is from mid-2023 or later.",
+    "Keep VSOC at or below 1.30 V."
+   ],
+   "desktop_only": true
+  },
+  {
+   "id": "rtx50_gen5",
+   "when": {
+    "gpu": "RTX\\s*50\\d0"
+   },
+   "explains": "pcie_gen",
+   "severity": "info",
+   "category": "GPU",
+   "title": "RTX 50 series: freezes or black screens on some boards at PCIe Gen 5",
+   "text": "Some users report apps freezing, black screens or missing POST on certain boards and risers at Gen 5. Setting the GPU slot to Gen 4 is the usual workaround and typically costs 0-2% (estimate) because these cards rarely need Gen 5 bandwidth.",
+   "workaround": "Set the GPU slot to PCIe Gen 4 in BIOS.",
+   "steps": [
+    "Only if you see freezes or black screens: set the GPU slot to PCIe Gen 4 in BIOS (the item is usually called PCIe slot configuration or PCIEX16 slot speed; the name varies by board) and compare.",
+    "Update the motherboard BIOS and GPU vBIOS."
+   ]
+  },
+  {
+   "id": "win24h2_eac",
+   "when": {
+    "os_build_min": 26100,
+    "os_build_max": 26100,
+    "service": "EasyAntiCheat"
+   },
+   "severity": "info",
+   "category": "Windows",
+   "title": "Windows 11 24H2 and old Easy Anti-Cheat versions",
+   "text": "Old Easy Anti-Cheat builds caused blue screens on some PCs with 24H2.",
+   "steps": [
+    "Update or verify the game's files so it installs the current anti-cheat."
+   ]
+  },
+  {
+   "id": "win10_eol",
+   "when": {
+    "os_build_max": 19045
+   },
+   "severity": "warning",
+   "category": "Windows",
+   "title": "Windows 10 is past end of support",
+   "text": "Free security updates ended in October 2025; new drivers and games increasingly target Windows 11.",
+   "steps": [
+    "Plan an upgrade to Windows 11, or enrol in Extended Security Updates."
+   ]
+  }
+ ]
+}

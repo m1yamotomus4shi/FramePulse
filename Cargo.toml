@@ -1,0 +1,28 @@
+[package]
+name = "framepulse-rs"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+chrono = "0.4.46"
+eframe = "0.38.1"
+egui_plot = "0.39.0"
+nvml-wrapper = "0.13.0"
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sysinfo = "0.40.5"
+windows = { version = "0.101.0", features = ["Wdk_System_SystemInformation", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_EventLog", "Win32_System_JobObjects", "Win32_System_Performance", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56.0"
+wmi = "0.18.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[build-dependencies]
+winresource = "0.1.34"
