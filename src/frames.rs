@@ -1,6 +1,7 @@
 //! Frame timing through PresentMon (GameTechDev, MIT). It reads Windows' own event tracing (ETW): nothing is
 //! injected into the game. Its CSV comes through a pipe, so no file is ever written. Needs administrator rights.
 use std::collections::{HashMap, VecDeque};
+use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::os::windows::io::AsRawHandle;
 use std::os::windows::process::CommandExt;
@@ -16,6 +17,8 @@ use windows::Win32::System::JobObjects::{AssignProcessToJobObject, CreateJobObje
 
 /// The one release this was written for. Put it in a `tools` folder next to the app.
 pub const EXE_NAME: &str = "PresentMon-2.6.1-x64.exe";
+/// The official file. It runs with admin rights, and a portable copy's folder can be written to by anything.
+const EXE_SHA256: &str = "809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a";
 const SESSION: &str = "FramePulse";
 const NO_WINDOW: u32 = 0x0800_0000;
 static STARTED: AtomicBool = AtomicBool::new(false);
@@ -72,10 +75,12 @@ pub struct Capture {
     child: Child,
     job: HANDLE, // PresentMon dies with FramePulse even if FramePulse is killed
     rx: Receiver<Frame>,
+    _held: File, // keeps the checked program unchangeable for as long as it is in use
 }
 
 impl Capture {
     pub fn start(exe: PathBuf, pid: u32) -> std::io::Result<Capture> {
+        let held = crate::update::verified(&exe, EXE_SHA256).map_err(std::io::Error::other)?;
         let mut child = Command::new(&exe)
             .args(["--output_stdout", "--no_console_stats", "--v2_metrics", "--stop_existing_session", "--session_name", SESSION,
                    "--process_id", &pid.to_string()])
@@ -105,7 +110,7 @@ impl Capture {
                 }
             });
         }
-        Ok(Capture { pid, exe, child, job, rx })
+        Ok(Capture { pid, exe, child, job, rx, _held: held })
     }
 
     /// Frames since the last call.
@@ -138,7 +143,9 @@ fn stop_session(exe: &PathBuf) {
 pub fn shutdown() {
     if STARTED.load(Ordering::SeqCst) {
         if let Some(exe) = find() {
-            stop_session(&exe);
+            if let Ok(_held) = crate::update::verified(&exe, EXE_SHA256) {
+                stop_session(&exe);
+            }
         }
     }
 }

@@ -16,6 +16,15 @@ FramePulse does not change your PC's settings and uploads none of your data. It 
 
 Live GPU data and throttle detection need an NVIDIA card.
 
+## Download
+
+From the [releases page](https://github.com/m1yamotomus4shi/FramePulse/releases), take either:
+
+- **Portable:** `FramePulse-Portable-<version>.zip`. Unzip it and run `FramePulse.exe`. Keep the folders next to it.
+- **Installer:** `FramePulse-Setup-<version>.exe`. Adds a Start menu entry and can update itself.
+
+Both keep settings and reports in your user folders, as described above.
+
 ## Build
 
 1. Install [Rust](https://rustup.rs) (MSVC toolchain).

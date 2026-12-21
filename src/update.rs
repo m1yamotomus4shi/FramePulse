@@ -69,6 +69,19 @@ fn parse_release(json: &str, current: &str) -> Result<Option<Release>, &'static 
     Ok(Some(Release { version, url: url.to_string(), sha256: sha256.to_lowercase() }))
 }
 
+/// The installer leaves its uninstaller next to the app; a portable copy has none.
+pub fn is_installed() -> bool {
+    std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("unins000.exe").is_file())).unwrap_or(false)
+}
+
+/// Opens the releases page in the browser. Going through Explorer keeps the browser from getting admin rights.
+pub fn open_download_page() {
+    let mut buf = [0u16; 260];
+    let len = unsafe { windows::Win32::System::SystemInformation::GetWindowsDirectoryW(Some(&mut buf)) } as usize;
+    let _ = Command::new(PathBuf::from(String::from_utf16_lossy(&buf[..len])).join("explorer.exe"))
+        .arg("https://github.com/m1yamotomus4shi/FramePulse/releases/latest").spawn();
+}
+
 /// Windows' own curl, by full path: an elevated app must not pick up a program from somewhere else.
 fn curl() -> Command {
     let mut buf = [0u16; 260];
@@ -111,7 +124,7 @@ fn sha256_of(file: &mut File) -> std::io::Result<String> {
 
 /// Opens the download so nobody can change it, then compares it. The caller keeps the file open while running it,
 /// so what runs is what was checked.
-fn verified(path: &Path, sha256: &str) -> Result<File, &'static str> {
+pub fn verified(path: &Path, sha256: &str) -> Result<File, &'static str> {
     let mut file = OpenOptions::new().read(true).share_mode(SHARE_READ_ONLY).open(path).map_err(|_| "the download could not be opened")?;
     match sha256_of(&mut file) {
         Ok(found) if found == sha256 => Ok(file),

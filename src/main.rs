@@ -143,6 +143,15 @@ impl App {
             update::State::Idle => {}
             update::State::Busy(what) => text(ui, what, theme::AZURE),
             update::State::Note(note) => text(ui, &note, theme::ICE),
+            update::State::Available(release) if !update::is_installed() => {
+                ui.horizontal(|ui| {
+                    if theme::button(ui, "OPEN DOWNLOAD PAGE", theme::GOOD, vec2(210.0, 26.0)).clicked() {
+                        update::open_download_page();
+                    }
+                    text(ui, &format!("VERSION {} IS AVAILABLE (YOU HAVE {}). DOWNLOAD THE NEW ZIP AND REPLACE THIS FOLDER.",
+                        release.version, update::CURRENT), theme::AMBER);
+                });
+            }
             update::State::Available(release) => {
                 ui.horizontal(|ui| {
                     if theme::button(ui, "INSTALL UPDATE", theme::GOOD, vec2(170.0, 26.0)).clicked() {
