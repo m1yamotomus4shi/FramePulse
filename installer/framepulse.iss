@@ -1,5 +1,6 @@
 ; FramePulse installer (Inno Setup 6). Built by package.cmd from dist\FramePulse.
-#define Version "0.1.0"
+; The version comes from the built app, so Cargo.toml is the only place it is set.
+#define Version GetStringFileInfo("..\dist\FramePulse\FramePulse.exe", "ProductVersion")
 
 [Setup]
 AppId={{7E2C9B4A-5D31-4F8E-9A06-C1B7E3D2F540}
@@ -20,7 +21,15 @@ SetupIconFile=..\assets\icon\framepulse.ico
 UninstallDisplayIcon={app}\FramePulse.exe
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
+; The app's own look: deep blue, light-blue artwork.
+WizardStyle=modern dark
+WizardBackColor=#030A14
+WizardImageFile=..\assets\installer\side.png
+WizardImageBackColor=#030A14
+WizardSmallImageFile=..\assets\installer\corner.png
+WizardSmallImageBackColor=#030A14
+DisableWelcomePage=no
+CloseApplications=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
@@ -34,3 +43,5 @@ Name: "{autodesktop}\FramePulse"; Filename: "{app}\FramePulse.exe"; Tasks: deskt
 
 [Run]
 Filename: "{app}\FramePulse.exe"; Description: "Start FramePulse"; Flags: postinstall nowait skipifsilent runasoriginaluser
+; After an update from inside the app, which installs silently, start it again.
+Filename: "{app}\FramePulse.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent

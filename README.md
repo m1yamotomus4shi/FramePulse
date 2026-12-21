@@ -10,7 +10,8 @@ A read-only performance checker for Windows gaming PCs, written in Rust.
 - BIOS update checklist
 - Reports, saved only when you click **SAVE REPORT**
 
-FramePulse does not change your PC's settings and sends nothing over the network. It saves your
+FramePulse does not change your PC's settings and uploads none of your data. It goes online only when you click
+**CHECK UPDATES** (to ask GitHub for the newest release) and **INSTALL UPDATE**. It saves your
 "mark as intentional" choices in `%LOCALAPPDATA%\FramePulse`, and reports in `Documents\FramePulse Reports`.
 
 Live GPU data and throttle detection need an NVIDIA card.
@@ -24,6 +25,10 @@ Live GPU data and throttle detection need an NVIDIA card.
 
 To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the current user
 and run `package.cmd`. The installer appears in `dist\`.
+
+To publish an update: raise `version` in `Cargo.toml`, run `package.cmd`, and attach the installer to a GitHub
+release tagged `v<version>` that is not marked as a pre-release. Keep two-factor authentication on: whoever can
+publish a release can update every install.
 
 Releases are not code-signed, so Windows may warn about an unknown publisher.
 

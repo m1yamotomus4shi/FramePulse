@@ -20,6 +20,7 @@ mod scan;
 mod session;
 mod settings;
 mod theme;
+mod update;
 
 use eframe::egui::{self, RichText, vec2};
 use egui_plot::{Line, Plot, PlotPoints};
@@ -50,6 +51,7 @@ struct App {
     report_note: String,  // the user's own words, saved inside the next report
     report_status: String, // where the last report went, or why it failed
     pin_check: Option<Vec<findings::Finding>>, // None until the user asks for it
+    update: update::Handle, // stays idle until the user clicks CHECK UPDATES
 }
 
 impl App {
@@ -73,7 +75,7 @@ impl App {
             _ => Tab::System,
         };
         Self { data: monitor::start(move || ctx.request_repaint()), scan, tab, mode, note: None, intentional: settings::load_intentional(),
-               report_note: String::new(), report_status: String::new(), pin_check: None }
+               report_note: String::new(), report_status: String::new(), pin_check: None, update: Default::default() }
     }
 }
 
@@ -129,6 +131,30 @@ impl App {
             Ok(path) => format!("SAVED: {}", path.display()),
             Err(e) => format!("NOT SAVED: {e}"),
         };
+    }
+
+    /// The answer to CHECK UPDATES, with the button that installs one.
+    fn update_row(&mut self, ui: &mut egui::Ui) {
+        let state = self.update.lock().unwrap().clone();
+        let text = |ui: &mut egui::Ui, t: &str, c: egui::Color32| {
+            ui.label(RichText::new(t).font(theme::hud(15.0)).color(c));
+        };
+        match state {
+            update::State::Idle => {}
+            update::State::Busy(what) => text(ui, what, theme::AZURE),
+            update::State::Note(note) => text(ui, &note, theme::ICE),
+            update::State::Available(release) => {
+                ui.horizontal(|ui| {
+                    if theme::button(ui, "INSTALL UPDATE", theme::GOOD, vec2(170.0, 26.0)).clicked() {
+                        let ctx = ui.ctx().clone();
+                        update::install(&self.update, release.clone(), move || ctx.request_repaint());
+                    }
+                    text(ui, &format!("VERSION {} IS AVAILABLE (YOU HAVE {}). FRAMEPULSE WILL RESTART: SAVE A REPORT FIRST TO KEEP THIS SESSION.",
+                        release.version, update::CURRENT), theme::AMBER);
+                });
+            }
+            update::State::Installing => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
+        }
     }
 
     fn elevate(&mut self, ctx: &egui::Context) {
@@ -341,7 +367,7 @@ impl App {
                 ui.add_space(4.0);
                 ui.label(RichText::new("We use administrator rights so we can do a full performance check of your current hardware: \
                     frame timing, BIOS and firmware details, and every available sensor.").font(theme::hud(18.0)));
-                ui.label(RichText::new("FramePulse stays read-only. It never changes your PC, and nothing leaves it.")
+                ui.label(RichText::new("FramePulse stays read-only. It never changes your PC settings and uploads none of your data.")
                     .font(theme::hud(16.0)).color(theme::MUTED));
                 ui.add_space(14.0);
                 ui.horizontal(|ui| {
@@ -389,12 +415,18 @@ impl eframe::App for App {
                     }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("READ-ONLY  |  NOTHING LEAVES THIS PC").font(theme::hud(14.0)).color(theme::MUTED));
+                    let busy = matches!(*self.update.lock().unwrap(), update::State::Busy(_) | update::State::Installing);
+                    if theme::button(ui, "CHECK UPDATES", theme::MUTED, vec2(150.0, 26.0)).clicked() && !busy {
+                        let ctx = ui.ctx().clone();
+                        update::check(&self.update, move || ctx.request_repaint());
+                    }
+                    ui.label(RichText::new(format!("v{}", update::CURRENT)).font(theme::hud(14.0)).color(theme::MUTED));
                 });
             });
         });
 
         egui::Panel::bottom("bottom").show(ui, |ui| {
+            self.update_row(ui);
             if !self.report_status.is_empty() {
                 ui.label(RichText::new(&self.report_status).font(theme::hud(15.0)).color(theme::ICE));
             }
