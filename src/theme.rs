@@ -15,6 +15,18 @@ pub const RED: Color32 = Color32::from_rgb(255, 84, 78);
 pub const TEXT: Color32 = Color32::from_rgb(206, 236, 250);
 pub const MUTED: Color32 = Color32::from_rgb(104, 150, 182);
 
+/// Controls grow and shrink with the window, within limits that stay readable.
+pub fn scale(ctx: &egui::Context) -> f32 {
+    (ctx.content_rect().width() / 1180.0).clamp(0.85, 1.3)
+}
+
+/// One line of text that ends in "..." instead of running into what is next to it.
+pub fn elided(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(0.0));
+    ui.painter().layout_job(job)
+}
+
 /// Light blue when healthy, amber when high, red at the limit.
 pub fn level(pct: f64) -> Color32 {
     if pct >= 92.0 { RED } else if pct >= 75.0 { AMBER } else { AZURE }
@@ -72,8 +84,9 @@ pub fn panel(ui: &mut Ui, size: Vec2, title: &str, tag: &str, accent: Color32, b
         let x = r - 30.0 - i as f32 * 7.0;
         p.line_segment([pos2(x, b - 6.0), pos2(x - 4.0, b - 10.0)], Stroke::new(1.2, LINE));
     }
-    p.text(pos2(l + 28.0, t + 15.0), egui::Align2::LEFT_CENTER, title, display(11.5), accent);
-    p.text(pos2(r - 28.0, t + 15.0), egui::Align2::RIGHT_CENTER, tag, hud(14.0), MUTED);
+    let used = p.text(pos2(l + 28.0, t + 15.0), egui::Align2::LEFT_CENTER, title, display(11.5), accent);
+    let tag = elided(ui, tag, hud(14.0), MUTED, r - 28.0 - used.right() - 12.0);
+    ui.painter().galley(pos2(r - 28.0 - tag.size().x, t + 15.0 - tag.size().y / 2.0), tag, MUTED);
     let inner = Rect::from_min_max(pos2(l + 16.0, t + 32.0), pos2(r - 16.0, b - 14.0));
     ui.scope_builder(
         egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)), body);
@@ -84,13 +97,17 @@ pub fn readout(ui: &mut Ui, label: &str, value: &str, color: Color32) {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.label(egui::RichText::new(label).font(hud(13.0)).color(MUTED));
-        ui.label(egui::RichText::new(value).font(hud(32.0)).color(color));
+        let size = 32.0 * scale(ui.ctx());
+        ui.label(egui::RichText::new(value).font(hud(size)).color(color));
     });
 }
 
-/// Chamfered HUD button. Returns the click response.
+/// Chamfered HUD button. `size` is for the default window; it scales with the window and never cuts off its text.
 pub fn button(ui: &mut Ui, text: &str, accent: Color32, size: Vec2) -> Response {
-    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+    let k = scale(ui.ctx());
+    let font = display(12.0 * k);
+    let needed = ui.painter().layout_no_wrap(text.to_string(), font.clone(), accent).size().x + 24.0 * k;
+    let (rect, resp) = ui.allocate_exact_size(vec2((size.x * k).max(needed), size.y * k), egui::Sense::click());
     let fill = if resp.is_pointer_button_down_on() { GLASS_HI } else if resp.hovered() { Color32::from_rgb(10, 32, 52) } else { GLASS };
     let pts = vec![pos2(rect.left() + 10.0, rect.top()), rect.right_top(), pos2(rect.right(), rect.bottom() - 10.0),
                    pos2(rect.right() - 10.0, rect.bottom()), rect.left_bottom(), pos2(rect.left(), rect.top() + 10.0)];
@@ -99,7 +116,7 @@ pub fn button(ui: &mut Ui, text: &str, accent: Color32, size: Vec2) -> Response 
         p.add(egui::Shape::closed_line(pts.clone(), Stroke::new(5.0, Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 40))));
     }
     p.add(egui::Shape::convex_polygon(pts, fill, Stroke::new(1.4, accent)));
-    p.text(rect.center(), egui::Align2::CENTER_CENTER, text, display(12.0), if resp.hovered() { ICE } else { accent });
+    p.text(rect.center(), egui::Align2::CENTER_CENTER, text, font, if resp.hovered() { ICE } else { accent });
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
@@ -113,8 +130,9 @@ pub fn bar_row(ui: &mut Ui, name: &str, value: &str, fraction: f32, color: Color
     let mut fill = bar;
     fill.set_width(bar.width() * fraction.clamp(0.0, 1.0));
     p.rect_filled(fill, 1.0, color);
-    p.text(rect.left_center(), egui::Align2::LEFT_CENTER, name, hud(16.0), TEXT);
     p.text(rect.right_center(), egui::Align2::RIGHT_CENTER, value, hud(16.0), color);
+    let name = elided(ui, name, hud(16.0), TEXT, 182.0);
+    ui.painter().galley(pos2(rect.left(), rect.center().y - name.size().y / 2.0), name, TEXT);
 }
 
 /// Small coloured label such as CRITICAL / WARNING / GOOD.

@@ -17,7 +17,10 @@ pub const WATCHED: [(&str, u64); 5] = [
     ("SYSTEM MEMORY UNDER 2 GB FREE", 10),
     ("PROCESSOR HOLDING THE GAME BACK", 15),
 ];
-const MAX_EVENTS: usize = 50; // oldest are dropped first
+const MAX_EVENTS: usize = 2000; // hours of play; only a guard against endless growth, oldest dropped first
+/// The game's memory use is still climbing while menus and the first level load, so growth is counted from the
+/// highest reading of this long.
+const SETTLE: u64 = 600;
 
 /// One stretch of trouble during a session.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -92,7 +95,6 @@ impl Stats {
     pub fn add(&mut self, s: &Sample, throttle: Throttle, game_gb: f64) {
         self.seconds += 1;
         if self.seconds <= WARMUP {
-            self.game_gb_start = game_gb; // the last warm-up reading is the baseline for growth
             return;
         }
         self.judged += 1;
@@ -100,6 +102,9 @@ impl Stats {
         self.ram_free_min_gb = self.ram_free_min_gb.min(ram_free);
         self.ram_low += (ram_free < 2.0) as u64;
         self.game_gb_now = game_gb;
+        if self.seconds <= SETTLE {
+            self.game_gb_start = self.game_gb_start.max(game_gb);
+        }
         self.game_gb_max = self.game_gb_max.max(game_gb);
         if let Some(g) = &s.gpu {
             self.gpu_sum += g.util;
@@ -379,7 +384,7 @@ pub fn analyze(st: &Stats) -> Vec<Finding> {
     let grown = st.game_gb_now - st.game_gb_start;
     if st.seconds >= 20 * 60 && st.game_gb_start > 0.5 && grown >= 3.0 && grown >= st.game_gb_start * 0.3 {
         out.push(Finding::new("session_growth", Tip, cat, format!("{} kept growing in memory (+{grown:.1} GB)", st.name))
-            .what(format!("From {:.1} GB after loading to {:.1} GB now, over {}.", st.game_gb_start, st.game_gb_now, mins(st.seconds)))
+            .what(format!("From at most {:.1} GB in the first 10 minutes to {:.1} GB now, {} into the session.", st.game_gb_start, st.game_gb_now, mins(st.seconds)))
             .why("Some games gradually use more memory the longer you play (a leak or caching). If it keeps climbing it will run out eventually.")
             .steps(&["If the game gets slow after hours, restart it, or restart after long sessions.", "Report it to the game's developer with the growth numbers if it keeps happening."])
             .source("Measured on this PC"));
@@ -521,9 +526,15 @@ mod tests {
     fn memory_growth_needs_time_and_size() {
         let mut st = Stats::new("G.exe");
         for i in 0..(25 * 60) {
-            st.add(&sample(99.0, 50.0, 60.0, 50.0, 10.0), Throttle::default(), 6.0 + i as f64 * 0.003);
+            st.add(&sample(99.0, 50.0, 60.0, 50.0, 10.0), Throttle::default(), 6.0 + i as f64 * 0.005);
         }
         assert!(analyze(&st).iter().any(|f| f.id == "session_growth"));
+        // Loading a level two minutes in is not a leak.
+        let mut st = Stats::new("G.exe");
+        for i in 0..(25 * 60) {
+            st.add(&sample(99.0, 50.0, 60.0, 50.0, 10.0), Throttle::default(), if i < 120 { 3.0 } else { 15.0 });
+        }
+        assert!(!analyze(&st).iter().any(|f| f.id == "session_growth"));
         assert!(!analyze(&run(25 * 60, sample(99.0, 50.0, 60.0, 50.0, 10.0), Throttle::default())).iter().any(|f| f.id == "session_growth"));
     }
 }

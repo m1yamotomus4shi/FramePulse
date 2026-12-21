@@ -144,7 +144,7 @@ impl App {
             update::State::Busy(what) => text(ui, what, theme::AZURE),
             update::State::Note(note) => text(ui, &note, theme::ICE),
             update::State::Available(release) if !update::is_installed() => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if theme::button(ui, "OPEN DOWNLOAD PAGE", theme::GOOD, vec2(210.0, 26.0)).clicked() {
                         update::open_download_page();
                     }
@@ -153,7 +153,7 @@ impl App {
                 });
             }
             update::State::Available(release) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if theme::button(ui, "INSTALL UPDATE", theme::GOOD, vec2(170.0, 26.0)).clicked() {
                         let ctx = ui.ctx().clone();
                         update::install(&self.update, release.clone(), move || ctx.request_repaint());
@@ -163,6 +163,28 @@ impl App {
                 });
             }
             update::State::Installing => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
+        }
+    }
+
+    fn update_button(&mut self, ui: &mut egui::Ui) {
+        let busy = matches!(*self.update.lock().unwrap(), update::State::Busy(_) | update::State::Installing);
+        if theme::button(ui, "CHECK UPDATES", theme::MUTED, vec2(150.0, 26.0)).clicked() && !busy {
+            let ctx = ui.ctx().clone();
+            update::check(&self.update, move || ctx.request_repaint());
+        }
+    }
+
+    fn bottom_controls(&mut self, ui: &mut egui::Ui) {
+        if self.mode == Mode::Limited && theme::button(ui, "ADMIN MODE", theme::AZURE, vec2(150.0, 28.0)).clicked() {
+            self.elevate(ui.ctx());
+        }
+        if self.mode != Mode::Ask {
+            if theme::button(ui, "SAVE REPORT", theme::AZURE, vec2(150.0, 28.0)).clicked() {
+                self.save_report();
+            }
+            let width = 260.0 * theme::scale(ui.ctx());
+            ui.add(egui::TextEdit::singleline(&mut self.report_note).hint_text("Note for the report (e.g. Gen 5, cap 141)")
+                .char_limit(120).desired_width(width));
         }
     }
 
@@ -330,12 +352,14 @@ impl App {
             ui.add(egui::ProgressBar::new(steps_done as f32 / steps_total.max(1) as f32).desired_height(6.0).fill(theme::AZURE));
         }
         let gap = 12.0;
-        let col_w = (ui.available_width() - gap - 14.0) / 2.0;
+        // One column on a narrow window, so values are not cut short.
+        let columns = if ui.available_width() < 900.0 { 1 } else { 2 };
+        let col_w = (ui.available_width() - gap * (columns - 1) as f32 - 14.0) / columns as f32;
         let height = |s: &scan::Section| 62.0 + s.rows.len() as f32 * 24.0;
         let mut cols: [Vec<&scan::Section>; 2] = [Vec::new(), Vec::new()];
         let mut used = [0.0f32; 2];
         for s in &sections {
-            let c = if used[0] <= used[1] { 0 } else { 1 };
+            let c = if columns == 1 || used[0] <= used[1] { 0 } else { 1 };
             used[c] += height(s) + gap;
             cols[c].push(s);
         }
@@ -348,10 +372,15 @@ impl App {
                             let accent = if (c + s.rows.len()) % 2 == 0 { theme::AZURE } else { theme::ICE };
                             theme::panel(ui, vec2(col_w, height(s)), &s.title, &s.tag, accent, |ui| {
                                 ui.spacing_mut().item_spacing.y = 2.0;
+                                let widest = s.rows.iter()
+                                    .map(|(l, _)| ui.painter().layout_no_wrap(l.clone(), theme::hud(15.0), theme::MUTED).size().x)
+                                    .fold(0.0, f32::max);
+                                let label_w = (widest + 4.0).max(130.0).min(col_w * 0.55);
                                 for (label, value) in &s.rows {
                                     ui.horizontal(|ui| {
-                                        let (r, _) = ui.allocate_exact_size(vec2(130.0, 22.0), egui::Sense::hover());
-                                        ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, label, theme::hud(15.0), theme::MUTED);
+                                        let (r, _) = ui.allocate_exact_size(vec2(label_w, 22.0), egui::Sense::hover());
+                                        let g = theme::elided(ui, label, theme::hud(15.0), theme::MUTED, label_w);
+                                        ui.painter().galley(egui::pos2(r.left(), r.center().y - g.size().y / 2.0), g, theme::MUTED);
                                         ui.add(egui::Label::new(RichText::new(value).font(theme::hud(17.0))).truncate());
                                     });
                                 }
@@ -405,9 +434,11 @@ impl eframe::App for App {
         let now = history.last().cloned().unwrap_or_default();
 
         egui::Panel::top("top").show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("FRAMEPULSE").font(theme::display(20.0)).color(theme::AZURE));
-                ui.label(RichText::new("// SYSTEM TELEMETRY").font(theme::hud(16.0)).color(theme::MUTED));
+            ui.horizontal_wrapped(|ui| {
+                let k = theme::scale(ui.ctx());
+                let whole = |t: &str, f: egui::FontId, c| egui::Label::new(RichText::new(t).font(f).color(c)).extend();
+                ui.add(whole("FRAMEPULSE", theme::display(20.0 * k), theme::AZURE));
+                ui.add(whole("// SYSTEM TELEMETRY", theme::hud(16.0 * k), theme::MUTED));
                 if self.mode != Mode::Ask {
                     ui.add_space(24.0);
                     let attention = {
@@ -423,14 +454,15 @@ impl eframe::App for App {
                         }
                     }
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let busy = matches!(*self.update.lock().unwrap(), update::State::Busy(_) | update::State::Installing);
-                    if theme::button(ui, "CHECK UPDATES", theme::MUTED, vec2(150.0, 26.0)).clicked() && !busy {
-                        let ctx = ui.ctx().clone();
-                        update::check(&self.update, move || ctx.request_repaint());
-                    }
-                    ui.label(RichText::new(format!("v{}", update::CURRENT)).font(theme::hud(14.0)).color(theme::MUTED));
-                });
+                // Right-aligned while there is room for it, otherwise it follows the tabs onto the next row.
+                if ui.available_width() >= 230.0 * k {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        self.update_button(ui);
+                        ui.add(whole(&format!("v{}", update::CURRENT), theme::hud(14.0 * k), theme::MUTED));
+                    });
+                } else {
+                    self.update_button(ui);
+                }
             });
         });
 
@@ -439,29 +471,27 @@ impl eframe::App for App {
             if !self.report_status.is_empty() {
                 ui.label(RichText::new(&self.report_status).font(theme::hud(15.0)).color(theme::ICE));
             }
-            ui.horizontal(|ui| {
-                let (text, color) = match self.mode {
-                    Mode::Full => ("MODE: FULL  |  ADMINISTRATOR ACCESS ACTIVE", theme::AZURE),
-                    Mode::Limited => ("MODE: LIMITED  |  ADMIN-LESS APP. FRAME TIMING, FIRMWARE DETAILS AND SOME SENSORS ARE UNAVAILABLE", theme::AMBER),
-                    Mode::Ask => ("MODE: WAITING FOR YOUR CHOICE", theme::MUTED),
-                };
+            let (text, color) = match self.mode {
+                Mode::Full => ("MODE: FULL  |  ADMINISTRATOR ACCESS ACTIVE", theme::AZURE),
+                Mode::Limited => ("MODE: LIMITED  |  FRAME TIMING AND SOME DETAILS NEED ADMIN MODE", theme::AMBER),
+                Mode::Ask => ("MODE: WAITING FOR YOUR CHOICE", theme::MUTED),
+            };
+            let status = |ui: &mut egui::Ui, note: Option<&str>| {
                 ui.label(RichText::new(text).font(theme::hud(15.0)).color(color));
-                if let Some(note) = self.note {
+                if let Some(note) = note {
                     ui.label(RichText::new(note).font(theme::hud(15.0)).color(theme::AMBER));
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if self.mode == Mode::Limited && theme::button(ui, "ADMIN MODE", theme::AZURE, vec2(150.0, 28.0)).clicked() {
-                        self.elevate(ui.ctx());
-                    }
-                    if self.mode != Mode::Ask {
-                        if theme::button(ui, "SAVE REPORT", theme::AZURE, vec2(150.0, 28.0)).clicked() {
-                            self.save_report();
-                        }
-                        ui.add(egui::TextEdit::singleline(&mut self.report_note).hint_text("Note for the report (e.g. Gen 5, cap 141)")
-                            .char_limit(120).desired_width(260.0));
-                    }
+            };
+            // One row on a wide window; otherwise the status gets its own line and the controls wrap below it.
+            if ui.available_width() >= 1140.0 * theme::scale(ui.ctx()) {
+                ui.horizontal(|ui| {
+                    status(ui, self.note);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| self.bottom_controls(ui));
                 });
-            });
+            } else {
+                ui.horizontal_wrapped(|ui| status(ui, self.note));
+                ui.horizontal_wrapped(|ui| self.bottom_controls(ui));
+            }
         });
 
         if self.mode == Mode::Ask {
@@ -592,12 +622,21 @@ fn finding_row(ui: &mut egui::Ui, f: &findings::Finding, hidden: bool, can_mark:
     let mut open = ui.data_mut(|d| d.get_temp::<bool>(id)).unwrap_or(false);
     egui::Frame::new().fill(theme::GLASS).stroke(egui::Stroke::new(1.0, theme::LINE)).inner_margin(8.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        let head = ui.horizontal(|ui| {
+        // Category and source sit on the right, or drop to their own line when the title needs the room.
+        // Decided from the measured widths, before anything is placed.
+        let tail = format!("{}  |  {}", f.category.to_uppercase(), f.source);
+        let width = |t: &str, size: f32| ui.painter().layout_no_wrap(t.to_string(), theme::hud(size), theme::MUTED).size().x;
+        let fits = 86.0 + width(&f.title, 19.0) + width(&tail, 14.0) + 32.0 <= ui.available_width();
+        let tail = RichText::new(tail).font(theme::hud(14.0)).color(theme::MUTED);
+        let head = ui.horizontal_wrapped(|ui| {
             theme::badge(ui, f.severity.label(), if hidden { theme::MUTED } else { f.severity.color() });
             ui.label(RichText::new(&f.title).font(theme::hud(19.0)).color(if hidden { theme::MUTED } else { theme::ICE }));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(RichText::new(format!("{}  |  {}", f.category.to_uppercase(), f.source)).font(theme::hud(14.0)).color(theme::MUTED));
-            });
+            if fits {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(tail));
+            } else {
+                ui.end_row();
+                ui.label(tail);
+            }
         });
         if ui.interact(head.response.rect, id.with("click"), egui::Sense::click()).clicked() {
             open = !open;
@@ -655,6 +694,11 @@ fn main() -> eframe::Result {
     if let Some((x, y)) = arg_value("--at").and_then(|v| v.split_once(',').map(|(a, b)| (a.to_string(), b.to_string()))) {
         if let (Ok(x), Ok(y)) = (x.trim().parse::<f32>(), y.trim().parse::<f32>()) {
             viewport = viewport.with_position([x, y]);
+        }
+    }
+    if let Some((w, h)) = arg_value("--size").and_then(|v| v.split_once(',').map(|(a, b)| (a.to_string(), b.to_string()))) {
+        if let (Ok(w), Ok(h)) = (w.trim().parse::<f32>(), h.trim().parse::<f32>()) {
+            viewport = viewport.with_inner_size([w, h]);
         }
     }
     if std::env::args().any(|a| a == "--no-focus") {

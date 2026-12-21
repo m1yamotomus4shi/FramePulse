@@ -13,3 +13,6 @@ __pycache__/
 .vscode/
 .idea/
 .claude/
+
+# Private development notes
+/DEVLOG.md
