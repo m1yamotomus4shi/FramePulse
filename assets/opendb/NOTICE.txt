@@ -1,0 +1,8 @@
+The .tsv files in this folder are adapted from BuildCores OpenDB
+(https://github.com/buildcores/buildcores-open-db), licensed under CC BY-NC-SA 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/). Source: the main branch as downloaded on 2026-12-22.
+Changes: a few fields of the CPU, GPU, motherboard, PSU and RAM records were copied into tab-separated files;
+laptop, ECC and registered memory were left out.
+
+These files are NOT covered by FramePulse's GPL licence. They may not be used commercially without
+permission from BuildCores. Modified versions of them must be shared under the same licence.

@@ -22,10 +22,10 @@ impl Severity {
     }
     pub fn color(self) -> Color32 {
         match self {
-            Severity::Critical => theme::RED,
-            Severity::Warning => theme::AMBER,
-            Severity::Good => theme::GOOD,
-            Severity::Tip => theme::AZURE,
+            Severity::Critical => theme::red(),
+            Severity::Warning => theme::amber(),
+            Severity::Good => theme::good(),
+            Severity::Tip => theme::azure(),
         }
     }
 }

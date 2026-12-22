@@ -76,10 +76,18 @@ pub fn is_installed() -> bool {
 
 /// Opens the releases page in the browser. Going through Explorer keeps the browser from getting admin rights.
 pub fn open_download_page() {
+    open_url("https://github.com/m1yamotomus4shi/FramePulse/releases/latest");
+}
+
+/// Opens a web address in the browser. Explorer needs it quoted, or "?" and "=" confuse it, so it must hold no quote.
+pub fn open_url(url: &str) {
+    if !url.starts_with("https://") || url.contains('"') {
+        return;
+    }
     let mut buf = [0u16; 260];
     let len = unsafe { windows::Win32::System::SystemInformation::GetWindowsDirectoryW(Some(&mut buf)) } as usize;
     let _ = Command::new(PathBuf::from(String::from_utf16_lossy(&buf[..len])).join("explorer.exe"))
-        .arg("https://github.com/m1yamotomus4shi/FramePulse/releases/latest").spawn();
+        .raw_arg(format!("\"{url}\"")).spawn();
 }
 
 /// Windows' own curl, by full path: an elevated app must not pick up a program from somewhere else.
@@ -91,6 +99,12 @@ fn curl() -> Command {
     c.args(["-q", "--silent", "--location", "--proto", "=https", "--proto-redir", "=https", "--user-agent", "FramePulse"])
         .creation_flags(NO_WINDOW);
     c
+}
+
+/// A small text file over HTTPS, or None for anything but a clean answer.
+pub fn fetch(url: &str) -> Option<String> {
+    let out = curl().args(["--fail", "--max-time", "20", "--max-filesize", "10000000", url]).output().ok()?;
+    out.status.success().then(|| String::from_utf8(out.stdout).ok()).flatten()
 }
 
 fn check_now() -> State {
